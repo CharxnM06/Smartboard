@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handwritten Text Converter</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        #preview img {
+            max-height: 150px;
+            margin-right: 10px;
+        }
+    </style>
+    <script>
+        function previewImages() {
+            const preview = document.querySelector('#preview');
+            const files = document.querySelector('input[type=file]').files;
+
+            preview.innerHTML = '';
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.classList.add('img-thumbnail');
+                    img.style.maxWidth = '200px';
+                    img.style.margin = '5px';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="card shadow p-4">
+            <h2 class="text-center mb-4">📝 Handwritten Text to PDF/PPT Converter</h2>
+            <form action="/" method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="image" class="form-label">Upload Image(s)</label>
+                    <input type="file" name="image" accept="image/*" class="form-control" multiple onchange="previewImages()">
+                </div>
+
+                <div id="preview" class="d-flex flex-wrap mb-3">
+                    <!-- Image previews appear here -->
+                </div>
+
+                <button type="submit" class="btn btn-primary">Extract & Convert</button>
+            </form>
+
+            {% if text %}
+            <hr class="my-4">
+            <h4>🖋 Extracted Text</h4>
+            <div class="border p-3 bg-light rounded" style="white-space: pre-wrap;">{{ text }}</div>
+
+            <div class="mt-4">
+                <h5>📥 Download Files</h5>
+                <a href="{{ url_for('download', file_type='pdf', file_name=pdf) }}" class="btn btn-success me-2">Download PDF</a>
+                <a href="{{ url_for('download', file_type='ppt', file_name=ppt) }}" class="btn btn-warning">Download PPT</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
